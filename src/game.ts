@@ -25,7 +25,14 @@ export const unlocked = (id: number, stars: number[]) =>
   ids.includes(id) && ids.slice(0, Math.floor((id - 1) / 4) * 4).every((n) => stars.includes(n))
 
 export type Run = { level: number; accuracy: number; ms: number }
-export type Layout = "US" | "DE-CH"
+export const layouts = ["US", "UK", "DE", "DE-CH", "FR-CH", "FR"] as const
+export type Layout = (typeof layouts)[number]
+
+export function readLayout(value: unknown): Layout {
+  return typeof value === "string" && (layouts as readonly string[]).includes(value)
+    ? (value as Layout)
+    : "US"
+}
 export type Progress = { version: 1; layout: Layout; stars: number[]; scores: Run[] }
 export const empty = (): Progress => ({ version: 1, layout: "US", stars: [], scores: [] })
 
@@ -74,7 +81,7 @@ export function parseProgress(text: string): Progress {
     throw new Error("Invalid progress")
   return {
     version: 1,
-    layout: p.layout === "DE-CH" ? "DE-CH" : "US",
+    layout: readLayout(p.layout),
     stars: p.stars,
     scores: p.scores.map(({ level, accuracy, ms }: Run) => ({ level, accuracy, ms })).sort(rank),
   }

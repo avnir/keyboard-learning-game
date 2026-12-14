@@ -446,7 +446,7 @@ h3 {
   border-bottom-left-radius: 0;
   box-shadow: none;
 }
-[data-layout="DE-CH"] .key[data-key="Enter"] {
+[data-iso] .key[data-key="Enter"] {
   border-top: 0;
   border-top-right-radius: 0;
 }
