@@ -22,7 +22,6 @@ import {
   Upload,
   X,
 } from "lucide"
-import { foxRun } from "./fox.ts"
 import {
   accuracy,
   attempt,
@@ -31,13 +30,12 @@ import {
   empty,
   finish,
   glyph,
-  type Level,
   parseProgress,
   unlocked,
 } from "./game.ts"
 import { guide, keyboard, showKey } from "./keyboard.ts"
+import { levels } from "./levels/index.ts"
 
-const levels: Level[] = [foxRun]
 function $<T extends Element = HTMLElement>(selector: string) {
   const el = document.querySelector<T>(selector)
   if (!el) throw new Error(`Missing ${selector}`)
@@ -193,7 +191,7 @@ function completed() {
   if (mode === "Warm-up") {
     openPanel(
       "Warm-up complete!",
-      `<p>Pick up all ${level.prompt.length} coins to earn a star. If you miss a key, just try again.</p><button id="go" class="primary">Play ${level.title}</button>`,
+      `<p>Type all ${level.prompt.length} keys to earn a star. If you miss a key, just try again.</p><button id="go" class="primary">Play ${level.title}</button>`,
       true,
     )
     $("#go").onclick = () => reset("Run")

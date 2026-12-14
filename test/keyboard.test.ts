@@ -3,11 +3,14 @@ import test from "node:test"
 import { foxRun } from "../src/fox.ts"
 import { empty, finish, parseProgress } from "../src/game.ts"
 import { guide } from "../src/keyboard.ts"
+import { levels } from "../src/levels/index.ts"
 
 test("both decks guide every lesson character and practice letter", () => {
+  assert.equal(new Set(levels.map((level) => level.id)).size, 24)
+  const prompts = levels.map(({ warmup, prompt }) => warmup + prompt).join("")
   const letters = "abcdefghijklmnopqrstuvwxyz"
   for (const layout of ["US", "DE-CH"] as const) {
-    for (const char of `${foxRun.warmup}${foxRun.prompt}${letters}${letters.toUpperCase()} ,.`) {
+    for (const char of `${prompts}${letters}${letters.toUpperCase()} ,.`) {
       const info = guide(char, layout)
       assert.ok(info && Number.isInteger(info.target.finger), layout + char)
       assert.equal(!!info.shift, /[A-Z]/.test(char))
