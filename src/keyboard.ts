@@ -1,51 +1,93 @@
-const rows = [
-  ["`", ..."1234567890-=", "Backspace"],
-  ["Tab", ..."qwertyuiop[]\\"],
-  ["Caps", ..."asdfghjkl;'", "Enter"],
-  ["Shift", ..."zxcvbnm,./", "Shift"],
-  ["Ctrl", "Meta", "Alt", "Space", "Alt", "Meta", "Menu", "Ctrl"],
-]
-const widths = [
-  { 13: 2 },
-  { 0: 1.5, 13: 1.5 },
-  { 0: 1.75, 12: 2.25 },
-  { 0: 2.25, 11: 2.75 },
-  { 0: 1.25, 1: 1.25, 2: 1.25, 3: 6.25, 4: 1.25, 5: 1.25, 6: 1.25, 7: 1.25 },
-] as Record<number, number>[]
-const fingers = ["00123344567777", "00123344567777", "0012334456777", "001233445677", "00087777"]
+import type { Layout } from "./game.ts"
+
 const names = ["pinky", "ring", "middle", "index"]
-const symbols = "`1234567890-=[]\\;',./"
-const shifted = '~!@#$%^&*()_+{}|:"<>?'
-const keys = new Map<string, { finger: number; x: number; y: number }>()
 const home = [225, 325, 425, 525]
 
-export const keyboard = rows
-  .map((row, r) => {
-    let x = 0
-    return row
-      .map((key, i) => {
-        const width = widths[r][i] || 1
-        const finger = Number(fingers[r][i])
-        const label = key === "Space" ? " " : key
-        const id = key === "Shift" && i ? "RightShift" : label
-        keys.set(id, { finger, x: x + width * 50, y: r * 100 + 50 })
-        const element = `<div class="key finger${finger} ${width > 1 ? "wide" : ""}" style="grid-column: span ${width * 4}" data-key="${id}">${key.toUpperCase()}</div>`
-        x += width * 100
-        return element
-      })
-      .join("")
-  })
-  .join("")
+function deck(swiss: boolean) {
+  // Each two-character legend gives the plain and Shift characters in order.
+  const rows = [
+    [
+      ...(swiss
+        ? ["§°", "1+", '2"', "3*", "4ç", "5%", "6&", "7/", "8(", "9)", "0=", "'?", "^`"]
+        : ["`~", "1!", "2@", "3#", "4$", "5%", "6^", "7&", "8*", "9(", "0)", "-_", "=+"]),
+      "Backspace",
+    ],
+    [
+      "Tab",
+      ...(swiss ? [..."qwertzuiop", "üè", "¨!", "Return"] : [..."qwertyuiop", "[{", "]}", "\\|"]),
+    ],
+    ["Caps", ..."asdfghjkl", ...(swiss ? ["öé", "äà", "$£"] : [";:", "'\""]), "Enter"],
+    [
+      "Shift",
+      ...(swiss ? ["<>", ..."yxcvbnm", ",;", ".:", "-_"] : [..."zxcvbnm", ",<", ".>", "/?"]),
+      "RightShift",
+    ],
+    ["Ctrl", "Meta", "Alt", "Space", swiss ? "AltGr" : "Alt", "Meta", "Menu", "Ctrl"],
+  ]
+  const widths: Record<string, number> = {
+    Backspace: 2,
+    Tab: 1.5,
+    Return: 1.5,
+    "\\": 1.5,
+    Caps: 1.75,
+    Enter: swiss ? 1.25 : 2.25,
+    Shift: swiss ? 1.25 : 2.25,
+    RightShift: 2.75,
+    Space: 6.25,
+  }
+  const fingers = [
+    "00123344567777",
+    "00123344567777",
+    "00123344567777",
+    swiss ? "0001233445677" : "001233445677",
+    "00087777",
+  ]
+  const keys = new Map<string, { finger: number; x: number; y: number; label: string }>()
+  const shifted = new Map<string, string>()
+  const html = rows
+    .map((row, r) => {
+      let x = 0
+      return row
+        .map((legend, i) => {
+          const pair = legend.length === 2
+          const key = pair ? legend[0] : legend
+          const width = widths[key] ?? (r === 4 ? 1.25 : 1)
+          const finger = Number(fingers[r][i])
+          const id = key === "Space" ? " " : key
+          const label = pair || key === "Space" ? key : key.toUpperCase()
+          const face = key === "Return" ? "" : key === "RightShift" ? "SHIFT" : label
+          if (pair) shifted.set(legend[1], key)
+          else if (key.length === 1) shifted.set(label, key)
+          keys.set(id, { finger, x: x + width * 50, y: r * 100 + 50, label })
+          x += width * 100
+          const top = swiss && pair ? `<small>${legend[1]}</small>` : ""
+          return `<div class="key finger${finger} ${width > 1 ? "wide" : ""}" style="grid-column: span ${width * 4}" data-key="${id}">${top}${face}</div>`
+        })
+        .join("")
+    })
+    .join("")
+  return { html, keys, shifted }
+}
 
-export function guide(char: string) {
-  const symbol = shifted.indexOf(char)
-  const key = symbol < 0 ? char.toLowerCase() : symbols[symbol]
+export const keyboard = { US: deck(false), "DE-CH": deck(true) }
+
+export function guide(char: string, layout: Layout = "US") {
+  if (char.length !== 1) return null
+  const { keys, shifted } = keyboard[layout]
+  const key = shifted.get(char) ?? char
   const target = keys.get(key)
-  if (!target || char.length !== 1) return null
+  if (!target) return null
   const f = target.finger
   const finger = f === 8 ? "Right thumb" : f < 4 ? `Left ${names[f]}` : `Right ${names[7 - f]}`
   const shift = key === char ? "" : f < 4 ? "RightShift" : "Shift"
-  return { key, finger, shift, label: key === " " ? "Space" : key.toUpperCase(), target }
+  return {
+    key,
+    finger,
+    shift,
+    shiftTarget: keys.get(shift),
+    label: target.label,
+    target,
+  }
 }
 
 function glove(right: boolean, info: ReturnType<typeof guide>) {
@@ -54,7 +96,7 @@ function glove(right: boolean, info: ReturnType<typeof guide>) {
   let active = ""
   for (let i = 0; i < 4; i++) {
     const f = right ? 7 - i : i
-    const shift = info?.shift && keys.get(info.shift)
+    const shift = info?.shiftTarget
     const target =
       info?.target.finger === f ? info.target : shift && shift.finger === f ? shift : null
     const x = target ? (right ? x0 - target.x : target.x) : home[i]
@@ -74,8 +116,8 @@ function glove(right: boolean, info: ReturnType<typeof guide>) {
   </g>`
 }
 
-export function showKey(char: string, hands: Element) {
-  const info = guide(char)
+export function showKey(char: string, hands: Element, layout: Layout) {
+  const info = guide(char, layout)
   for (const el of document.querySelectorAll<HTMLElement>(".key")) {
     el.classList.toggle(
       "active",

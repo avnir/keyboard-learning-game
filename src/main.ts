@@ -121,6 +121,11 @@ function reset(next: typeof mode) {
 }
 
 function render(missed = false) {
+  const keys = $("#keys")
+  if (keys.dataset.layout !== progress.layout) {
+    keys.innerHTML = keyboard[progress.layout].html
+    keys.dataset.layout = progress.layout
+  }
   const free = mode === "Free practice"
   const watching = demo >= 0
   const index = watching ? demo : hits
@@ -135,7 +140,7 @@ function render(missed = false) {
     prompt.append(tile)
   }
   if (free && !typed) prompt.textContent = "Try any key!"
-  const info = showKey(free ? typed.slice(-1) : text[index] || "", $("#hands"))
+  const info = showKey(free ? typed.slice(-1) : text[index] || "", $("#hands"), progress.layout)
   const hint = $("#hint")
   hint.classList.toggle("miss", missed)
   const shift =
@@ -230,7 +235,7 @@ window.addEventListener("keydown", (event) => {
     event.target.matches(":focus-visible")
   )
     return
-  if (!guide(key)) return
+  if (!guide(key, progress.layout)) return
   event.preventDefault()
   if (event.repeat) return
   if (event.target instanceof HTMLButtonElement) event.target.blur()
@@ -304,12 +309,23 @@ $("#scores").onclick = () =>
   )
 $("#settings").onclick = () => {
   openPanel(
-    "Your progress",
-    `<p>Stars, badges and scores stay in this browser. Export a copy before switching devices.</p>
+    "Settings",
+    `<label>Keyboard <select id="layout">
+      <option value="US">US · QWERTY</option>
+      <option value="DE-CH">DE-CH · Swiss German QWERTZ</option>
+    </select></label>
+    <p>Stars, badges and scores stay in this browser. Export a copy before switching devices.</p>
     <button id="export"><i data-lucide="download"></i>Export progress</button>
     <button id="import"><i data-lucide="upload"></i>Import progress</button>
     <input type="file" hidden accept=".json" /><p role="alert" id="error"></p>`,
   )
+  const layout = $<HTMLSelectElement>("#layout")
+  layout.value = progress.layout
+  layout.onchange = () => {
+    progress.layout = layout.value === "DE-CH" ? "DE-CH" : "US"
+    save()
+    render()
+  }
   const file = $<HTMLInputElement>('[type="file"]')
   $("#export").onclick = () => {
     const link = document.createElement("a")
@@ -331,7 +347,7 @@ $("#settings").onclick = () => {
       if (!dialog.open || !file.isConnected) return
       openPanel(
         "Replace progress?",
-        `<p>This file has ${next.stars.length} stars. Importing replaces your current stars, badges and scores.</p><button id="replace" class="primary">Replace progress</button>`,
+        `<p>This file has ${next.stars.length} stars. Importing replaces your current stars, badges, scores and keyboard setting.</p><button id="replace" class="primary">Replace progress</button>`,
       )
       $("#replace").onclick = () => {
         progress = next
@@ -352,7 +368,6 @@ const opacity = $<HTMLInputElement>("#opacity")
 opacity.oninput = () => {
   $("#hands").style.opacity = String(Number(opacity.value) / 100)
 }
-$("#keys").innerHTML = keyboard
 $("#stars span").textContent = String(progress.stars.length)
 reset("Warm-up")
 
