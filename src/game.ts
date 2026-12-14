@@ -25,8 +25,9 @@ export const unlocked = (id: number, stars: number[]) =>
   ids.includes(id) && ids.slice(0, Math.floor((id - 1) / 4) * 4).every((n) => stars.includes(n))
 
 export type Run = { level: number; accuracy: number; ms: number }
-export type Progress = { version: 1; stars: number[]; scores: Run[] }
-export const empty = (): Progress => ({ version: 1, stars: [], scores: [] })
+export type Layout = "US" | "DE-CH"
+export type Progress = { version: 1; layout: Layout; stars: number[]; scores: Run[] }
+export const empty = (): Progress => ({ version: 1, layout: "US", stars: [], scores: [] })
 
 function rank(a: Run, b: Run) {
   return b.accuracy - a.accuracy || a.ms - b.ms
@@ -38,7 +39,7 @@ export const glyph = (c: string) => (c === " " ? "␣" : c)
 
 export function finish(progress: Progress, level: Level, misses: number, ms: number): Progress {
   return {
-    version: 1,
+    ...progress,
     stars: [...new Set([...progress.stars, level.id])],
     scores: [
       ...progress.scores,
@@ -73,6 +74,7 @@ export function parseProgress(text: string): Progress {
     throw new Error("Invalid progress")
   return {
     version: 1,
+    layout: p.layout === "DE-CH" ? "DE-CH" : "US",
     stars: p.stars,
     scores: p.scores.map(({ level, accuracy, ms }: Run) => ({ level, accuracy, ms })).sort(rank),
   }

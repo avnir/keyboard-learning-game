@@ -427,3 +427,26 @@ h3 {
     width: 28px;
   }
 }
+
+#layout {
+  margin-left: 8px;
+  padding: 8px;
+  font: inherit;
+  color: white;
+  background: #272944;
+  border: 1px solid #45486c;
+  border-radius: 8px;
+}
+.key small {
+  text-align: center;
+  font-size: 1.45cqw;
+}
+.key[data-key="Return"] {
+  margin-bottom: -1cqw;
+  border-bottom-left-radius: 0;
+  box-shadow: none;
+}
+[data-layout="DE-CH"] .key[data-key="Enter"] {
+  border-top: 0;
+  border-top-right-radius: 0;
+}
