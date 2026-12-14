@@ -1,0 +1,22 @@
+{
+  "name": "keyboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "node --test test/*.test.ts",
+    "lint": "biome check && tsc"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "lucide": "^1.91.0"
+  }
+}
