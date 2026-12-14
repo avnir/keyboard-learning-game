@@ -1,6 +1,6 @@
 # KeyQuest
 
-A desktop typing game for a physical US keyboard. Fox Run (level 1) and the chapter 5 games (levels 13–16) are playable. In each, type the highlighted keys through an untimed warm-up and then collect the game's pickups. Mistakes can be corrected by typing the requested key again.
+A desktop typing game for a physical US keyboard. Levels 1–16 are playable. Chapter 1 (Fox Run, Neon Dash, Reef Salvage and Sunny Puzzle) teaches the home row. Chapters 2–4 add the top and bottom rows. Type the highlighted keys through an untimed warm-up and then play the game. Mistakes can be corrected by typing the requested key again.
 
 ## Local development
 
