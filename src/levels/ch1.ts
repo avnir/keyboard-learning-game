@@ -5,15 +5,7 @@ function pixels(ctx: CanvasRenderingContext2D) {
     ctx.fillStyle = color
     ctx.fillRect(Math.round(x), Math.round(y), w, h)
   }
-  function coin(x: number, y: number) {
-    box(x - 3, y - 5, 7, 11, "#a04c20")
-    box(x - 5, y - 3, 11, 7, "#a04c20")
-    box(x - 3, y - 4, 7, 8, "#ffbc25")
-    box(x - 4, y - 3, 9, 6, "#ffdf41")
-    box(x, y - 2, 1, 5, "#c16b15")
-    box(x - 3, y - 3, 3, 2, "#fffad2")
-  }
-  return { box, coin }
+  return box
 }
 
 const dash: Level = {
@@ -23,7 +15,13 @@ const dash: Level = {
   warmup: "dkdkddkk",
   prompt: "ddkkdkdkdfjkkjfd",
   draw(ctx, { hits, total, time, sinceHit }) {
-    const { box, coin } = pixels(ctx)
+    const box = pixels(ctx)
+    const pad = (x: number, y: number) => {
+      box(x - 7, y - 3, 16, 10, "#2a1f6e")
+      for (const dx of [-4, 1])
+        for (const [ox, oy] of [[0, -1], [2, 1], [4, 3], [2, 5], [0, 7]])
+          box(x + dx + ox, y + oy - 1, 2, 2, "#52edff")
+    }
     box(0, 0, 400, 88, "#28124a")
     for (let i = 0; i < 16; i++) {
       const w = Math.round(Math.sqrt(256 - (i - 8) ** 2))
@@ -43,7 +41,7 @@ const dash: Level = {
     const keys = total === dash.warmup.length ? dash.warmup : dash.prompt
     const lane = (i: number) => ("df".includes(keys[Math.max(0, i)]) ? 49 : 73)
     const step = 354 / total
-    for (let i = hits; i < total; i++) coin(26 + step * (i + 1), lane(i))
+    for (let i = hits; i < total; i++) pad(26 + step * (i + 1), lane(i))
     const boost = hits ? Math.max(0, 1 - sinceHit / 180) : 0
     const x = 26 + step * (hits - boost)
     const y = lane(hits - 1) + boost * (lane(hits - 2) - lane(hits - 1))
@@ -67,7 +65,14 @@ const dive: Level = {
   warmup: "slslslls",
   prompt: "ssllslslsddslkklsdfj",
   draw(ctx, { hits, total, time, sinceHit }) {
-    const { box, coin } = pixels(ctx)
+    const box = pixels(ctx)
+    const fish = (x: number, y: number) => {
+      box(x - 6, y - 3, 10, 7, "#ff7a2e")
+      box(x - 4, y - 4, 6, 1, "#ffb35c")
+      box(x + 4, y - 4, 3, 9, "#ffb35c")
+      box(x - 1, y - 3, 2, 7, "white")
+      box(x - 5, y - 2, 2, 2, "#144074")
+    }
     box(0, 0, 400, 88, "#25d4cd")
     for (let i = 0; i < 4; i++)
       box(0, 10 + i * 22, 400, 22, ["#13baba", "#0a96aa", "#096a93", "#144074"][i])
@@ -94,11 +99,11 @@ const dive: Level = {
     const x =
       21 + step * (Math.min(hits, total - 1) - (hits < total ? Math.min(1, 2 - 2 * lift) : 0))
     const y = 38 + 2 * Math.sin(time / 400)
-    for (let i = hits; i < total; i++) coin(21 + step * i, 70)
+    for (let i = hits; i < total; i++) fish(21 + step * i, 70 + Math.sin(time / 200 + i))
     const hook = y + 10 + (60 - y) * Math.abs(2 * lift - 1)
     box(x, y, 1, Math.round(hook - y), "#fffadb")
     box(x - 5, hook - 4, 11, 4, "#d8e8fa")
-    if (lift < 0.5) coin(x, hook)
+    if (lift < 0.5) fish(x, hook + 3)
     box(x - 18, y - 6, 36, 13, "#ff982e")
     box(x - 13, y - 10, 26, 20, "#ffd642")
     box(x - 22, y - 5, 4, 11, "#ff6651")
@@ -116,8 +121,8 @@ const puzzle: Level = {
   color: "#ffda70",
   warmup: "aalasada",
   prompt: "asdfjklajakaslalaska",
-  draw(ctx, { hits, total, time }) {
-    const { box, coin } = pixels(ctx)
+  draw(ctx, { hits, total, time, sinceHit }) {
+    const box = pixels(ctx)
     box(0, 0, 400, 88, "#ffc3ad")
     for (let x = 0; x < 400; x += 20) {
       const y = 56 + 10 * Math.cos(x / 32)
@@ -137,13 +142,22 @@ const puzzle: Level = {
     box(197, 52, 6, 3, "#ff7378")
 
     const width = 800 / total
-    for (let i = hits; i < total; i++) {
-      const x = 100 + (i % (total / 4)) * width
-      const y = Math.floor((i * 4) / total) * 22
+    const cols = total / 4
+    const piece = (i: number, lift: number) => {
+      const x = 100 + (i % cols) * width
+      const y = Math.floor(i / cols) * 22 - lift
+      const fill = i === hits ? "#ef6496" : i % 2 ? "#7958b9" : "#9463ce"
       box(x, y, width, 22, "#492866")
-      box(x + 1, y + 1, width - 2, 19, i === hits ? "#ef6496" : i % 2 ? "#7958b9" : "#9463ce")
+      box(x + 1, y + 1, width - 2, 20, fill)
       box(x + 2, y + 2, width - 4, 2, "#ffb8e3")
-      coin(x + width / 2, y + 11 + Math.sin(time / 250 + i))
+      if (i % cols < cols - 1) box(x + width - 1, y + 8, 5, 6, fill)
+      if (i < total - cols) box(x + width / 2 - 3, y + 21, 6, 4, fill)
+    }
+    for (let i = total - 1; i >= hits; i--) piece(i, i === hits ? 1 + Math.sin(time / 150) : 0)
+    if (hits && sinceHit < 300) {
+      ctx.globalAlpha = 1 - sinceHit / 300
+      piece(hits - 1, sinceHit / 8)
+      ctx.globalAlpha = 1
     }
   },
 }
