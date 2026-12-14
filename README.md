@@ -4,7 +4,7 @@ A desktop typing game for a physical US, UK, German (DE), Swiss German (DE-CH), 
 
 ## Local development
 
-Use Node.js 24 or newer and run `npm ci`, then `npm run dev`. Run `npm test` for game rules, `npm run lint` for formatting, lint and types, and `npm run build` for production assets in `dist/`. The static-only Worker configuration targets keyboard.altd.cc. Building does not deploy.
+Use Node.js 24 or newer and run `npm ci`, then `npm run dev`. Run `npm test` for game rules, `npm run lint` for formatting, lint and types, and `npm run build` for production assets in `dist/`. Building does not deploy.
 
 ## Adding a level
 
