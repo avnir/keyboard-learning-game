@@ -17,7 +17,7 @@ function brush(ctx: CanvasRenderingContext2D) {
 
 const bounce: Level = {
   id: 21,
-  title: "Neon Bounce",
+  title: "Prism Pop",
   color: "#e5a1ff",
   warmup: "Jj Kk Ll Hh",
   prompt: "Jam Hop Kip Lou Moon",
@@ -97,7 +97,7 @@ const dive: Level = {
 
 const cakes: Level = {
   id: 23,
-  title: "Cake Stack",
+  title: "Bakery Blitz",
   color: "#ffadbc",
   warmup: "Mix, Mia. Bake, Ben.",
   prompt: "Mia, mix it. Ben, bake it. We made cake.",
