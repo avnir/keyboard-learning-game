@@ -9,7 +9,7 @@ function pixels(ctx: CanvasRenderingContext2D) {
 
 const pond: Level = {
   id: 17,
-  title: "Lily Leap",
+  title: "Pad Parade",
   color: "#aff567",
   warmup: "hop on",
   prompt: "hop on a pad in the sun",
@@ -55,7 +55,7 @@ const pond: Level = {
 
 const bakery: Level = {
   id: 18,
-  title: "Cake Stack",
+  title: "Cherry Tower",
   color: "#ffabd2",
   warmup: "cherry cake",
   prompt: "vanilla chocolate blueberry raspberry sprinkles",
@@ -94,34 +94,47 @@ const bakery: Level = {
   },
 }
 
-const bricks: Level = {
+const marquee: Level = {
   id: 19,
-  title: "Neon Break",
+  title: "Marquee Glow",
   color: "#66ebff",
   warmup: "red, blue.",
   prompt: "red, blue, green. bounce the ball, then go again.",
   draw(ctx, { hits, total, sinceHit, time }) {
     const box = pixels(ctx)
+    const text = total === marquee.warmup.length ? marquee.warmup : marquee.prompt
     box(0, 0, 400, 88, "#120934")
-    for (let x = 0; x < 400; x += 16) box(x, 0, 1, 88, "#281653")
-    for (let y = 0; y < 88; y += 16) box(0, y, 400, 1, "#281653")
-    const cols = Math.ceil(total / 3)
-    const width = Math.floor(380 / cols)
-    const center = (i: number) => 200 + ((i % cols) - (cols - 1) / 2) * width
-    const row = (i: number) => 32 - 13 * Math.floor(i / cols)
-    for (let i = hits; i < total; i++) {
-      const x = center(i) - width / 2
-      box(x, row(i), width - 2, 10, ["#36e7fc", "#ab71ff", "#ff4699"][Math.floor(i / cols)])
-      box(x, row(i), width - 2, 2, "#ffffffaa")
+    for (let i = 0; i < 28; i++) box((i * 67) % 400, (i * 19) % 36, 2, 2, "#c9b6ff")
+    box(18, 36, 364, 52, "#24124a")
+    box(28, 44, 344, 36, "#3a1860")
+    box(36, 8, 328, 30, "#4a1878")
+    box(44, 14, 312, 18, "#1a0c38")
+    const letters = [...text]
+    const slot = 300 / letters.length
+    letters.forEach((letter, i) => {
+      const lit = i < hits
+      const flash = i === hits - 1 && sinceHit < 180
+      const x = 50 + slot * i
+      box(x, 18, Math.max(2, slot - 1), 10, lit ? (flash ? "#fff6b0" : "#7af4ff") : "#2a1450")
+      if (letter !== " ") box(x, 20, Math.max(2, slot - 2), 6, lit ? "#120934" : "#6a4a88")
+    })
+    const bulbs = 42
+    for (let i = 0; i < bulbs; i++) {
+      const along = i / bulbs
+      const edge = along < 0.5 ? along * 2 : (along - 0.5) * 2
+      const x = along < 0.5 ? 40 + edge * 320 : 360 - edge * 320
+      const y = along < 0.5 ? 10 : 34
+      const on = i < Math.round((hits / total) * bulbs) || Math.sin(time / 140 + i) > 0.65
+      box(x, y, 5, 5, on ? ["#ff4d9a", "#ffe56a", "#5dfff2"][i % 3] : "#3a2060")
     }
-    const t = Math.min(1, sinceHit / 300)
-    const target = Math.min(hits, total - 1)
-    const last = Math.max(0, hits - 1)
-    const x = center(last) + (center(target) - center(last)) * t
-    const y = t < 1 ? 70 - (60 - row(last)) * Math.sin(t * Math.PI) : 67 + 3 * Math.sin(time / 180)
-    box(x - 19, 78, 38, 6, "#ff4699")
-    box(x - 17, 78, 34, 2, "#ffc5ff")
-    box(x - 3, y, 6, 6, "#ffff89")
+    const open = (hits / total) * 150
+    box(28, 44, 172 - open, 36, "#8d2d62")
+    box(200 + open, 44, 172 - open, 36, "#8d2d62")
+    box(28, 44, 344, 4, "#ffd36a")
+    const x = 48 + (hits / Math.max(1, total)) * 300
+    box(x - 8, 62, 16, 12, "#ffd36a")
+    box(x - 4, 58, 8, 6, "#fff6c8")
+    box(x - 10, 74, 20, 4, "#5dfff2")
   },
 }
 
@@ -171,4 +184,4 @@ const train: Level = {
   },
 }
 
-export const ch6 = [pond, bakery, bricks, train]
+export const ch6 = [pond, bakery, marquee, train]
