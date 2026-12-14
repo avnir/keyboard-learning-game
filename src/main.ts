@@ -40,8 +40,9 @@ import { ch1 } from "./levels/ch1.ts"
 import { ch3 } from "./levels/ch3.ts"
 import { ch4 } from "./levels/ch4.ts"
 import { ch5 } from "./levels/ch5.ts"
+import { ch6 } from "./levels/ch6.ts"
 
-const levels: Level[] = [foxRun, ...ch1, ...ch3, ...ch4, ...ch5]
+const levels: Level[] = [foxRun, ...ch1, ...ch3, ...ch4, ...ch5, ...ch6]
 function $<T extends Element = HTMLElement>(selector: string) {
   const el = document.querySelector<T>(selector)
   if (!el) throw new Error(`Missing ${selector}`)
@@ -192,7 +193,7 @@ function completed() {
   if (mode === "Warm-up") {
     openPanel(
       "Warm-up complete!",
-      `<p>Pick up all ${level.prompt.length} coins to earn a star. If you miss a key, just try again.</p><button id="go" class="primary">Play ${level.title}</button>`,
+      `<p>Type all ${level.prompt.length} keys to earn a star. If you miss a key, just try again.</p><button id="go" class="primary">Play ${level.title}</button>`,
       true,
     )
     $("#go").onclick = () => reset("Run")
