@@ -1,6 +1,6 @@
 # KeyQuest
 
-A desktop typing game for a physical US keyboard. Fox Run is the first playable sample. Type the highlighted keys to guide the fox through an untimed warm-up and then collect coins. Mistakes can be corrected by typing the requested key again.
+A desktop typing game for a physical US keyboard. Chapter 1 (Fox Run, Neon Dash, Reef Salvage and Sunny Puzzle) is playable and teaches the home row. Type the highlighted keys through an untimed warm-up and then play the game. Mistakes can be corrected by typing the requested key again.
 
 ## Local development
 
