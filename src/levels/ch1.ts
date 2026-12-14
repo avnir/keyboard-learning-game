@@ -19,7 +19,13 @@ const dash: Level = {
     const pad = (x: number, y: number) => {
       box(x - 7, y - 3, 16, 10, "#2a1f6e")
       for (const dx of [-4, 1])
-        for (const [ox, oy] of [[0, -1], [2, 1], [4, 3], [2, 5], [0, 7]])
+        for (const [ox, oy] of [
+          [0, -1],
+          [2, 1],
+          [4, 3],
+          [2, 5],
+          [0, 7],
+        ])
           box(x + dx + ox, y + oy - 1, 2, 2, "#52edff")
     }
     box(0, 0, 400, 88, "#28124a")
