@@ -7,15 +7,6 @@ function pixels(ctx: CanvasRenderingContext2D) {
   }
 }
 
-type Box = ReturnType<typeof pixels>
-
-function coin(box: Box, x: number, y: number) {
-  box(x - 5, y - 4, 10, 8, "#a54a22")
-  box(x - 4, y - 5, 8, 10, "#ff9d12")
-  box(x - 3, y - 5, 6, 8, "#ffe448")
-  box(x - 2, y - 4, 2, 5, "#fffbd1")
-}
-
 export const ch5: Level[] = [
   {
     id: 13,
@@ -43,11 +34,17 @@ export const ch5: Level[] = [
           box(x + i * 6 - 3, y, 10, 4, "#ffb09a")
         }
       }
+      function pearl(x: number, y: number) {
+        box(x - 5, y - 3, 10, 6, "#bc9fff")
+        box(x - 3, y - 5, 6, 10, "#bc9fff")
+        box(x - 4, y - 3, 8, 5, "#cffaff")
+        box(x - 2, y - 4, 4, 3, "white")
+      }
       const step = 350 / total
       const t = hits ? Math.min(1, sinceHit / 380) : 1
       const x = 25 + step * (Math.min(hits, total - 1) - (hits < total ? 1 - t : 0) + 0.5)
       const y = 36 + Math.max(0, 1 - t * 1.5) * 23
-      for (let i = hits; i < total; i++) coin(box, 25 + step * (i + 0.5), 67)
+      for (let i = hits; i < total; i++) pearl(25 + step * (i + 0.5), 67)
       box(0, 1, 400, 4, "#183556")
       box(x - 2, 2, 4, Math.round(y), "#203955")
       box(x - 9, y - 6, 18, 10, "#ff5939")
@@ -58,7 +55,7 @@ export const ch5: Level[] = [
         box(x + side * 10 - 2, y, 4, 10, "#ff815c")
         box(x + side * 8 - 3, y + 9, 6, 4, "#ff4531")
       }
-      if (t < 1) coin(box, x, y + 8)
+      if (t < 1) pearl(x, y + 8)
     },
   },
   {
@@ -83,7 +80,9 @@ export const ch5: Level[] = [
         const by = i < cols ? 50 : 34
         box(bx - step / 2 + 1, by - 7, step - 2, 14, i < cols ? "#ff3689" : "#10caff")
         box(bx - step / 2 + 2, by - 6, step - 4, 2, "#ffffff99")
-        coin(box, bx, by)
+        box(bx, by - 4, 3, 3, "white")
+        box(bx - 2, by - 1, 5, 2, "white")
+        box(bx - 2, by + 1, 2, 3, "white")
       }
       const prev = center(hits <= cols ? Math.max(0, hits - 1) : total - hits)
       const ball = prev + (x - prev) * Math.max(0, 2 * t - 1)
@@ -130,7 +129,12 @@ export const ch5: Level[] = [
         box(x - 40, y, 80, 3, "#a64b27")
         box(x - 38, y - 1, 76, 2, "#ffb44c")
         box(x - 34, y - 2, 68, 1, "#fff398")
-        if (next) coin(box, x, y - 5)
+        if (next) {
+          box(x - 5, y - 8, 10, 5, "#c23656")
+          box(x - 3, y - 5, 6, 4, "#ec4254")
+          box(x - 3, y - 10, 6, 3, "#43854b")
+          box(x - 3, y - 6, 2, 2, "#ffe197")
+        }
       }
       if (hits === total && t === 1) {
         const y = 69 - 2 * hits
@@ -166,7 +170,11 @@ export const ch5: Level[] = [
         box(x - 9, y - 4, 18, 8, petal)
         box(x - 4, y - 9, 8, 18, petal)
         box(x - 4, y - 4, 8, 8, "#da436e")
-        if (i > hits) coin(box, x, y)
+        if (i > hits) {
+          box(x - 4, y - 4, 8, 8, "#f89921")
+          box(x - 3, y - 3, 3, 3, "#ffef61")
+          box(x + 1, y, 2, 3, "#ffef61")
+        }
       }
       const t = hits ? Math.min(1, sinceHit / 250) : 1
       const x = 11 + (hits - 1 + t) * step
