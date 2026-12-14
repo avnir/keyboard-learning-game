@@ -36,9 +36,13 @@ import {
   unlocked,
 } from "./game.ts"
 import { guide, keyboard, showKey } from "./keyboard.ts"
+import { ch1 } from "./levels/ch1.ts"
+import { ch3 } from "./levels/ch3.ts"
+import { ch4 } from "./levels/ch4.ts"
+import { ch5 } from "./levels/ch5.ts"
 import { ch6 } from "./levels/ch6.ts"
 
-const levels: Level[] = [foxRun, ...ch6]
+const levels: Level[] = [foxRun, ...ch1, ...ch3, ...ch4, ...ch5, ...ch6]
 function $<T extends Element = HTMLElement>(selector: string) {
   const el = document.querySelector<T>(selector)
   if (!el) throw new Error(`Missing ${selector}`)
