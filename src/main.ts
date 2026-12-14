@@ -30,11 +30,22 @@ import {
   empty,
   finish,
   glyph,
+  layouts,
   parseProgress,
+  readLayout,
   unlocked,
 } from "./game.ts"
 import { guide, keyboard, showKey } from "./keyboard.ts"
 import { levels } from "./levels/index.ts"
+
+const layoutName = {
+  US: "US · QWERTY",
+  UK: "UK · QWERTY",
+  DE: "DE · German QWERTZ",
+  "DE-CH": "DE-CH · Swiss German QWERTZ",
+  "FR-CH": "FR-CH · Swiss French QWERTZ",
+  FR: "FR · French AZERTY",
+} as const
 
 function $<T extends Element = HTMLElement>(selector: string) {
   const el = document.querySelector<T>(selector)
@@ -123,6 +134,8 @@ function render(missed = false) {
   if (keys.dataset.layout !== progress.layout) {
     keys.innerHTML = keyboard[progress.layout].html
     keys.dataset.layout = progress.layout
+    if (progress.layout === "US") delete keys.dataset.iso
+    else keys.dataset.iso = ""
   }
   const free = mode === "Free practice"
   const watching = demo >= 0
@@ -309,8 +322,7 @@ $("#settings").onclick = () => {
   openPanel(
     "Settings",
     `<label>Keyboard <select id="layout">
-      <option value="US">US · QWERTY</option>
-      <option value="DE-CH">DE-CH · Swiss German QWERTZ</option>
+      ${layouts.map((id) => `<option value="${id}">${layoutName[id]}</option>`).join("")}
     </select></label>
     <p>Stars, badges and scores stay in this browser. Export a copy before switching devices.</p>
     <button id="export"><i data-lucide="download"></i>Export progress</button>
@@ -320,7 +332,7 @@ $("#settings").onclick = () => {
   const layout = $<HTMLSelectElement>("#layout")
   layout.value = progress.layout
   layout.onchange = () => {
-    progress.layout = layout.value === "DE-CH" ? "DE-CH" : "US"
+    progress.layout = readLayout(layout.value)
     save()
     render()
   }

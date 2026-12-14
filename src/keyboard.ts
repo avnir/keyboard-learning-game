@@ -3,35 +3,21 @@ import type { Layout } from "./game.ts"
 const names = ["pinky", "ring", "middle", "index"]
 const home = [225, 325, 425, 525]
 
-function deck(swiss: boolean) {
+function deck(iso: boolean, rows: string[][]) {
   // Each two-character legend gives the plain and Shift characters in order.
-  const rows = [
-    [
-      ...(swiss
-        ? ["§°", "1+", '2"', "3*", "4ç", "5%", "6&", "7/", "8(", "9)", "0=", "'?", "^`"]
-        : ["`~", "1!", "2@", "3#", "4$", "5%", "6^", "7&", "8*", "9(", "0)", "-_", "=+"]),
-      "Backspace",
-    ],
-    [
-      "Tab",
-      ...(swiss ? [..."qwertzuiop", "üè", "¨!", "Return"] : [..."qwertyuiop", "[{", "]}", "\\|"]),
-    ],
-    ["Caps", ..."asdfghjkl", ...(swiss ? ["öé", "äà", "$£"] : [";:", "'\""]), "Enter"],
-    [
-      "Shift",
-      ...(swiss ? ["<>", ..."yxcvbnm", ",;", ".:", "-_"] : [..."zxcvbnm", ",<", ".>", "/?"]),
-      "RightShift",
-    ],
-    ["Ctrl", "Meta", "Alt", "Space", swiss ? "AltGr" : "Alt", "Meta", "Menu", "Ctrl"],
+  // ISO adds the key beside left Shift and the tall Enter (Return over Enter).
+  const board = [
+    ...rows,
+    ["Ctrl", "Meta", "Alt", "Space", iso ? "AltGr" : "Alt", "Meta", "Menu", "Ctrl"],
   ]
   const widths: Record<string, number> = {
     Backspace: 2,
     Tab: 1.5,
     Return: 1.5,
-    "\\": 1.5,
+    "\\": iso ? 1 : 1.5,
     Caps: 1.75,
-    Enter: swiss ? 1.25 : 2.25,
-    Shift: swiss ? 1.25 : 2.25,
+    Enter: iso ? 1.25 : 2.25,
+    Shift: iso ? 1.25 : 2.25,
     RightShift: 2.75,
     Space: 6.25,
   }
@@ -39,12 +25,12 @@ function deck(swiss: boolean) {
     "00123344567777",
     "00123344567777",
     "00123344567777",
-    swiss ? "0001233445677" : "001233445677",
+    iso ? "0001233445677" : "001233445677",
     "00087777",
   ]
   const keys = new Map<string, { finger: number; x: number; y: number; label: string }>()
   const shifted = new Map<string, string>()
-  const html = rows
+  const html = board
     .map((row, r) => {
       let x = 0
       return row
@@ -60,7 +46,7 @@ function deck(swiss: boolean) {
           else if (key.length === 1) shifted.set(label, key)
           keys.set(id, { finger, x: x + width * 50, y: r * 100 + 50, label })
           x += width * 100
-          const top = swiss && pair ? `<small>${legend[1]}</small>` : ""
+          const top = iso && pair ? `<small>${legend[1]}</small>` : ""
           return `<div class="key finger${finger} ${width > 1 ? "wide" : ""}" style="grid-column: span ${width * 4}" data-key="${id}">${top}${face}</div>`
         })
         .join("")
@@ -69,7 +55,44 @@ function deck(swiss: boolean) {
   return { html, keys, shifted }
 }
 
-export const keyboard = { US: deck(false), "DE-CH": deck(true) }
+export const keyboard = {
+  US: deck(false, [
+    ["`~", "1!", "2@", "3#", "4$", "5%", "6^", "7&", "8*", "9(", "0)", "-_", "=+", "Backspace"],
+    ["Tab", ..."qwertyuiop", "[{", "]}", "\\|"],
+    ["Caps", ..."asdfghjkl", ";:", "'\"", "Enter"],
+    ["Shift", ..."zxcvbnm", ",<", ".>", "/?", "RightShift"],
+  ]),
+  UK: deck(true, [
+    ["`¬", "1!", '2"', "3£", "4$", "5%", "6^", "7&", "8*", "9(", "0)", "-_", "=+", "Backspace"],
+    ["Tab", ..."qwertyuiop", "[{", "]}", "Return"],
+    ["Caps", ..."asdfghjkl", ";:", "'@", "#~", "Enter"],
+    ["Shift", "\\|", ..."zxcvbnm", ",<", ".>", "/?", "RightShift"],
+  ]),
+  DE: deck(true, [
+    ["^°", "1!", '2"', "3§", "4$", "5%", "6&", "7/", "8(", "9)", "0=", "ß?", "´`", "Backspace"],
+    ["Tab", ..."qwertzuiop", "ü", "+*", "Return"],
+    ["Caps", ..."asdfghjkl", "ö", "ä", "#'", "Enter"],
+    ["Shift", "<>", ..."yxcvbnm", ",;", ".:", "-_", "RightShift"],
+  ]),
+  "DE-CH": deck(true, [
+    ["§°", "1+", '2"', "3*", "4ç", "5%", "6&", "7/", "8(", "9)", "0=", "'?", "^`", "Backspace"],
+    ["Tab", ..."qwertzuiop", "üè", "¨!", "Return"],
+    ["Caps", ..."asdfghjkl", "öé", "äà", "$£", "Enter"],
+    ["Shift", "<>", ..."yxcvbnm", ",;", ".:", "-_", "RightShift"],
+  ]),
+  "FR-CH": deck(true, [
+    ["§°", "1+", '2"', "3*", "4ç", "5%", "6&", "7/", "8(", "9)", "0=", "'?", "^`", "Backspace"],
+    ["Tab", ..."qwertzuiop", "èü", "¨!", "Return"],
+    ["Caps", ..."asdfghjkl", "éö", "àä", "$£", "Enter"],
+    ["Shift", "<>", ..."yxcvbnm", ",;", ".:", "-_", "RightShift"],
+  ]),
+  FR: deck(true, [
+    ["²", "&1", "é2", '"3', "'4", "(5", "-6", "è7", "_8", "ç9", "à0", ")°", "=+", "Backspace"],
+    ["Tab", ..."azertyuiop", "^¨", "$£", "Return"],
+    ["Caps", ..."qsdfghjklm", "ù%", "*µ", "Enter"],
+    ["Shift", "<>", ..."wxcvbn", ",?", ";.", ":/", "!§", "RightShift"],
+  ]),
+}
 
 export function guide(char: string, layout: Layout = "US") {
   if (char.length !== 1) return null
